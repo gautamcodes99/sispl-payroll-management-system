@@ -1011,7 +1011,10 @@ export class AttendanceRepository {
   // Employee -> Designation
   // =========================================================
 
-  async findMonthlyAttendanceReportData(query: AttendanceReportQueryDto) {
+  async findMonthlyAttendanceReportData(
+    query: AttendanceReportQueryDto,
+    consolidateByEmployee = false,
+  ) {
     const startDate = new Date(Date.UTC(query.year, query.month - 1, 1));
 
     const endDate = new Date(Date.UTC(query.year, query.month, 1));
@@ -1042,7 +1045,13 @@ export class AttendanceRepository {
     }
 
     if (query.designationId) {
-      where.designationId = query.designationId;
+      if (consolidateByEmployee) {
+        where.employee = {
+          designationId: query.designationId,
+        };
+      } else {
+        where.designationId = query.designationId;
+      }
     }
 
     if (query.shift) {
@@ -1124,7 +1133,10 @@ export class AttendanceRepository {
       },
     });
   }
-  async findMonthlyOtAttendanceReportData(query: AttendanceReportQueryDto) {
+  async findMonthlyOtAttendanceReportData(
+    query: AttendanceReportQueryDto,
+    consolidateByEmployee = false,
+  ) {
     const startDate = new Date(Date.UTC(query.year, query.month - 1, 1));
 
     const endDate = new Date(Date.UTC(query.year, query.month, 1));
@@ -1155,7 +1167,13 @@ export class AttendanceRepository {
     }
 
     if (query.designationId) {
-      where.designationId = query.designationId;
+      if (consolidateByEmployee) {
+        where.employee = {
+          designationId: query.designationId,
+        };
+      } else {
+        where.designationId = query.designationId;
+      }
     }
 
     if (query.shift) {

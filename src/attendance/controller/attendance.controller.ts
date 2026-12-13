@@ -84,6 +84,21 @@ export class AttendanceController {
   // REGISTER OF OVERTIME
   // =========================================================
 
+  @Get('reports/muster-ii')
+  getMusterIiReport(@Query() query: AttendanceReportQueryDto) {
+    return this.attendanceService.getMusterReport(query, true);
+  }
+
+  @Get('reports/ot-muster-ii')
+  getOtMusterIiReport(@Query() query: AttendanceReportQueryDto) {
+    return this.attendanceService.getOtMusterReport(query, true);
+  }
+
+  @Get('reports/muster-with-ot-ii')
+  getMusterWithOtIiReport(@Query() query: AttendanceReportQueryDto) {
+    return this.attendanceService.getMusterWithOtReport(query, true);
+  }
+
   @Get('reports/form-xxiii')
   getFormXxiiiReport(@Query() query: FormXxiiiReportQueryDto) {
     return this.attendanceService.getFormXxiiiReport(query);

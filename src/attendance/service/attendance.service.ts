@@ -697,7 +697,10 @@ export class AttendanceService {
   // HD = 0.5
   // =========================================================
 
-  async getMusterReport(query: AttendanceReportQueryDto) {
+  async getMusterReport(
+    query: AttendanceReportQueryDto,
+    consolidateByEmployee = false,
+  ) {
     // -------------------------------------------------------
     // ORGANISATION CONTEXT VALIDATION
     // -------------------------------------------------------
@@ -721,7 +724,7 @@ export class AttendanceService {
     // -------------------------------------------------------
 
     const [attendances, holidayCalendar] = await Promise.all([
-      this.attendanceRepository.findMonthlyAttendanceReportData(query),
+      this.attendanceRepository.findMonthlyAttendanceReportData(query, consolidateByEmployee),
       this.getAttendanceReportCalendar(query.year, query.month),
     ]);
 
@@ -746,7 +749,13 @@ export class AttendanceService {
     for (const attendance of attendances) {
       const employee = attendance.employee;
 
-      const employeeDesignationKey = `${employee.id}:${attendance.designation.id}`;
+      const reportDesignation = consolidateByEmployee
+        ? employee.designation
+        : attendance.designation;
+
+      const employeeDesignationKey = consolidateByEmployee
+        ? String(employee.id)
+        : `${employee.id}:${attendance.designation.id}`;
 
       let accumulator = employeeMap.get(employeeDesignationKey);
 
@@ -757,8 +766,8 @@ export class AttendanceService {
           dateOfBirth: employee.dateOfBirth,
           gender: employee.gender,
           joiningDate: employee.joiningDate,
-          designationId: attendance.designation.id,
-          designationName: attendance.designation.designationName,
+          designationId: reportDesignation.id,
+          designationName: reportDesignation.designationName,
           attendanceByDay: new Map(),
           manualAttendanceDays: new Set<number>(),
         };
@@ -909,11 +918,13 @@ export class AttendanceService {
 
     return {
       success: true,
-      message: 'Muster report fetched successfully.',
+      message: consolidateByEmployee
+        ? 'Muster II report fetched successfully.'
+        : 'Muster report fetched successfully.',
 
       data: {
         report: {
-          type: 'MUSTER',
+          type: consolidateByEmployee ? 'MUSTER_II' : 'MUSTER',
 
           year: query.year,
           month: query.month,
@@ -961,7 +972,10 @@ export class AttendanceService {
   // Total OT Hours
   // =========================================================
 
-  async getOtMusterReport(query: AttendanceReportQueryDto) {
+  async getOtMusterReport(
+    query: AttendanceReportQueryDto,
+    consolidateByEmployee = false,
+  ) {
     // -------------------------------------------------------
     // ORGANISATION CONTEXT VALIDATION
     // -------------------------------------------------------
@@ -985,7 +999,7 @@ export class AttendanceService {
     // -------------------------------------------------------
 
     const [otAttendances, holidayCalendar] = await Promise.all([
-      this.attendanceRepository.findMonthlyOtAttendanceReportData(query),
+      this.attendanceRepository.findMonthlyOtAttendanceReportData(query, consolidateByEmployee),
       this.getAttendanceReportCalendar(query.year, query.month),
     ]);
 
@@ -1017,7 +1031,13 @@ export class AttendanceService {
     for (const attendance of otAttendances) {
       const employee = attendance.employee;
 
-      const employeeDesignationKey = `${employee.id}:${attendance.designation.id}`;
+      const reportDesignation = consolidateByEmployee
+        ? employee.designation
+        : attendance.designation;
+
+      const employeeDesignationKey = consolidateByEmployee
+        ? String(employee.id)
+        : `${employee.id}:${attendance.designation.id}`;
 
       let accumulator = employeeMap.get(employeeDesignationKey);
 
@@ -1028,8 +1048,8 @@ export class AttendanceService {
           dateOfBirth: employee.dateOfBirth,
           gender: employee.gender,
           joiningDate: employee.joiningDate,
-          designationId: attendance.designation.id,
-          designationName: attendance.designation.designationName,
+          designationId: reportDesignation.id,
+          designationName: reportDesignation.designationName,
           otByDay: new Map<number, number>(),
         };
 
@@ -1123,11 +1143,13 @@ export class AttendanceService {
 
     return {
       success: true,
-      message: 'OT Muster report fetched successfully.',
+      message: consolidateByEmployee
+        ? 'OT Muster II report fetched successfully.'
+        : 'OT Muster report fetched successfully.',
 
       data: {
         report: {
-          type: 'OT_MUSTER',
+          type: consolidateByEmployee ? 'OT_MUSTER_II' : 'OT_MUSTER',
 
           year: query.year,
           month: query.month,
@@ -1179,7 +1201,10 @@ export class AttendanceService {
   // No automatic working-hour calculation.
   // =========================================================
 
-  async getMusterWithOtReport(query: AttendanceReportQueryDto) {
+  async getMusterWithOtReport(
+    query: AttendanceReportQueryDto,
+    consolidateByEmployee = false,
+  ) {
     // -------------------------------------------------------
     // ORGANISATION CONTEXT VALIDATION
     // -------------------------------------------------------
@@ -1203,8 +1228,8 @@ export class AttendanceService {
     // -------------------------------------------------------
 
     const [attendances, otAttendances, holidayCalendar] = await Promise.all([
-      this.attendanceRepository.findMonthlyAttendanceReportData(query),
-      this.attendanceRepository.findMonthlyOtAttendanceReportData(query),
+      this.attendanceRepository.findMonthlyAttendanceReportData(query, consolidateByEmployee),
+      this.attendanceRepository.findMonthlyOtAttendanceReportData(query, consolidateByEmployee),
       this.getAttendanceReportCalendar(query.year, query.month),
     ]);
 
@@ -1231,7 +1256,13 @@ export class AttendanceService {
     for (const attendance of attendances) {
       const employee = attendance.employee;
 
-      const employeeDesignationKey = `${employee.id}:${attendance.designation.id}`;
+      const reportDesignation = consolidateByEmployee
+        ? employee.designation
+        : attendance.designation;
+
+      const employeeDesignationKey = consolidateByEmployee
+        ? String(employee.id)
+        : `${employee.id}:${attendance.designation.id}`;
 
       let accumulator = employeeMap.get(employeeDesignationKey);
 
@@ -1242,8 +1273,8 @@ export class AttendanceService {
           dateOfBirth: employee.dateOfBirth,
           gender: employee.gender,
           joiningDate: employee.joiningDate,
-          designationId: attendance.designation.id,
-          designationName: attendance.designation.designationName,
+          designationId: reportDesignation.id,
+          designationName: reportDesignation.designationName,
           attendanceByDay: new Map(),
           manualAttendanceDays: new Set<number>(),
           otByDay: new Map<number, number>(),
@@ -1285,7 +1316,13 @@ export class AttendanceService {
     for (const otAttendance of otAttendances) {
       const employee = otAttendance.employee;
 
-      const employeeDesignationKey = `${employee.id}:${otAttendance.designation.id}`;
+      const reportDesignation = consolidateByEmployee
+        ? employee.designation
+        : otAttendance.designation;
+
+      const employeeDesignationKey = consolidateByEmployee
+        ? String(employee.id)
+        : `${employee.id}:${otAttendance.designation.id}`;
 
       let accumulator = employeeMap.get(employeeDesignationKey);
 
@@ -1297,8 +1334,8 @@ export class AttendanceService {
           gender: employee.gender,
           joiningDate: employee.joiningDate,
 
-          designationId: otAttendance.designation.id,
-          designationName: otAttendance.designation.designationName,
+          designationId: reportDesignation.id,
+          designationName: reportDesignation.designationName,
 
           attendanceByDay: new Map(),
           manualAttendanceDays: new Set<number>(),
@@ -1454,11 +1491,13 @@ export class AttendanceService {
 
     return {
       success: true,
-      message: 'Muster with OT report fetched successfully.',
+      message: consolidateByEmployee
+        ? 'Muster with OT II report fetched successfully.'
+        : 'Muster with OT report fetched successfully.',
 
       data: {
         report: {
-          type: 'MUSTER_WITH_OT',
+          type: consolidateByEmployee ? 'MUSTER_WITH_OT_II' : 'MUSTER_WITH_OT',
 
           year: query.year,
           month: query.month,
