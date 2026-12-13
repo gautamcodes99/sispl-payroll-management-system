@@ -115,6 +115,7 @@ export class PayrollReportsService {
 
         employeeId: snapshot.employeeId,
         employeeName: snapshot.employeeName,
+        bankName: snapshot.bankName ?? null,
 
         uanNumber: snapshot.uanNumber,
         esicNumber: snapshot.esicNumber,
