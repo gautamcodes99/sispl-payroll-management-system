@@ -14,6 +14,7 @@ import { CreateOtAttendanceDto } from '../dto/create-ot-attendance.dto';
 import { BulkOtAttendanceDto } from '../dto/bulk-ot-attendance.dto';
 import { UpdateOtAttendanceDto } from '../dto/update-ot-attendance.dto';
 import { OtAttendanceQueryDto } from '../dto/ot-attendance-query.dto';
+import { MultiShiftWarningQueryDto } from '../../attendance/dto/multi-shift-warning-query.dto';
 
 @Controller('ot-attendance')
 export class OtAttendanceController {
@@ -32,6 +33,11 @@ export class OtAttendanceController {
   @Get()
   findAll(@Query() query: OtAttendanceQueryDto) {
     return this.otAttendanceService.findAll(query);
+  }
+
+  @Get('multi-shift-warning')
+  getMultiShiftWarning(@Query() query: MultiShiftWarningQueryDto) {
+    return this.otAttendanceService.getMultiShiftWarning(query);
   }
 
   @Get(':id')

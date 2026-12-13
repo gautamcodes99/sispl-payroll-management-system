@@ -9,6 +9,7 @@ import { CreateOtAttendanceDto } from '../dto/create-ot-attendance.dto';
 import { BulkOtAttendanceDto } from '../dto/bulk-ot-attendance.dto';
 import { UpdateOtAttendanceDto } from '../dto/update-ot-attendance.dto';
 import { OtAttendanceQueryDto } from '../dto/ot-attendance-query.dto';
+import { MultiShiftWarningQueryDto } from '../../attendance/dto/multi-shift-warning-query.dto';
 
 @Injectable()
 export class OtAttendanceService {
@@ -143,6 +144,49 @@ export class OtAttendanceService {
         `Employee(s) with ID ${missingEmployeeIds.join(', ')} not found.`,
       );
     }
+  }
+
+  // =========================================================
+  // OT MULTI-SHIFT WARNING
+  // Independent of regular attendance.
+  // =========================================================
+
+  async getMultiShiftWarning(query: MultiShiftWarningQueryDto) {
+    const employee =
+      await this.otAttendanceRepository.findEmployeeContext(
+        query.employeeId,
+      );
+
+    if (!employee) {
+      throw new NotFoundException(
+        `Employee with ID ${query.employeeId} not found.`,
+      );
+    }
+
+    if (query.shift === 'FIRST') {
+      return {
+        success: true,
+        message: 'OT multi-shift warning checked successfully.',
+        data: {
+          shouldWarn: false,
+        },
+      };
+    }
+
+    const firstShiftOtRecords =
+      await this.otAttendanceRepository.findExisting(
+        new Date(query.attendanceDate),
+        [query.employeeId],
+        'FIRST',
+      );
+
+    return {
+      success: true,
+      message: 'OT multi-shift warning checked successfully.',
+      data: {
+        shouldWarn: firstShiftOtRecords.length > 0,
+      },
+    };
   }
 
   async create(dto: CreateOtAttendanceDto) {
