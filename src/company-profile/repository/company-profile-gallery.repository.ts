@@ -13,6 +13,7 @@ export type CreateCompanyProfileImageData = {
 };
 
 export type UpdateCompanyProfileImageData = {
+  publishOnLoginPage?: boolean;
   caption?: string | null;
   isActive?: boolean;
 };
@@ -64,6 +65,21 @@ export class CompanyProfileGalleryRepository {
         id,
         companyProfileId: this.companyProfileId,
       },
+    });
+  }
+
+  async findContent(id: number, access: 'public' | 'authenticated' | 'admin') {
+    return this.prisma.companyProfileImage.findFirst({
+      where: {
+        id,
+        companyProfileId: this.companyProfileId,
+        ...(access !== 'admin' && { isActive: true }),
+        ...(access === 'public' && {
+          publishOnLoginPage: true,
+          companyProfile: { publishOnLoginPage: true },
+        }),
+      },
+      select: { fileName: true, mimeType: true, fileSize: true },
     });
   }
 

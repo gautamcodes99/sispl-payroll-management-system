@@ -686,6 +686,8 @@ model User {
 // =========================================================
 
 model CompanyProfile {
+  publishOnLoginPage Boolean @default(false)
+
   id Int @id @default(1)
 
   companyName          String
@@ -720,6 +722,8 @@ model CompanyProfile {
 }
 
 model CompanyProfileImage {
+  publishOnLoginPage Boolean @default(false)
+
   id Int @id @default(autoincrement())
 
   companyProfileId Int

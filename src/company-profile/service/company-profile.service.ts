@@ -43,6 +43,27 @@ export class CompanyProfileService {
     };
   }
 
+  async findPublic() {
+    const profile =
+      await this.companyProfileRepository.findPublishedProfile();
+
+    if (!profile) return { success: true, data: null };
+
+    const { galleryImages, ...content } = profile;
+    return {
+      success: true,
+      data: {
+        ...content,
+        gallery: galleryImages.map((image) => ({
+          id: image.id,
+          caption: image.caption,
+          sortOrder: image.sortOrder,
+          imageUrl: `/api/v1/company-profile/public/gallery/${image.id}`,
+        })),
+      },
+    };
+  }
+
   async update(updateCompanyProfileDto: UpdateCompanyProfileDto) {
     const existing = await this.companyProfileRepository.find();
 
@@ -74,6 +95,10 @@ export class CompanyProfileService {
     }
 
     const data: SaveCompanyProfileData = {
+      ...(updateCompanyProfileDto.publishOnLoginPage !== undefined && {
+        publishOnLoginPage:
+          updateCompanyProfileDto.publishOnLoginPage,
+      }),
       companyName,
       shortName: this.optionalString(
         updateCompanyProfileDto.shortName,

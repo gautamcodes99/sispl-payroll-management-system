@@ -3,10 +3,12 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  StreamableFile,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import {
   mkdir,
+  readFile,
   rm,
   writeFile,
 } from 'node:fs/promises';
@@ -49,8 +51,8 @@ export class CompanyProfileGalleryService {
       CompanyProfileGalleryRepository,
   ) {}
 
-  private imageUrl(fileName: string) {
-    return `/uploads/company-gallery/${encodeURIComponent(fileName)}`;
+  private imageUrl(id: number) {
+    return `/api/v1/company-profile/gallery/${id}/content`;
   }
 
   private caption(value: string | undefined) {
@@ -72,6 +74,7 @@ export class CompanyProfileGalleryService {
     caption: string | null;
     sortOrder: number;
     isActive: boolean;
+    publishOnLoginPage: boolean;
     createdAt: Date;
     updatedAt: Date;
   }) {
@@ -80,10 +83,11 @@ export class CompanyProfileGalleryService {
       originalName: image.originalName,
       mimeType: image.mimeType,
       fileSize: image.fileSize,
-      imageUrl: this.imageUrl(image.fileName),
+      imageUrl: this.imageUrl(image.id),
       caption: image.caption,
       sortOrder: image.sortOrder,
       isActive: image.isActive,
+      publishOnLoginPage: image.publishOnLoginPage,
       createdAt: image.createdAt,
       updatedAt: image.updatedAt,
     };
@@ -122,6 +126,36 @@ export class CompanyProfileGalleryService {
     }
 
     return extension;
+  }
+
+  async getImageContent(id: number, access: 'public' | 'authenticated' | 'admin') {
+    const image = await this.companyProfileGalleryRepository.findContent(id, access);
+    if (!image) throw new NotFoundException('Company gallery image not found.');
+
+    const extension = this.allowedImageTypes[image.mimeType];
+    if (
+      !extension ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/i.test(image.fileName) ||
+      !image.fileName.endsWith(extension) ||
+      image.fileSize <= 0 || image.fileSize > this.maximumFileSize
+    ) {
+      throw new NotFoundException('Company gallery image not found.');
+    }
+
+    let buffer: Buffer;
+    try {
+      buffer = await readFile(join(this.galleryDirectory, image.fileName));
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === 'ENOENT' || code === 'ENOTDIR') {
+        throw new NotFoundException('Company gallery image not found.');
+      }
+      throw error;
+    }
+    if (!buffer.length || buffer.length !== image.fileSize || buffer.length > this.maximumFileSize) {
+      throw new NotFoundException('Company gallery image not found.');
+    }
+    return new StreamableFile(buffer, { type: image.mimeType, length: buffer.length });
   }
 
   async findAll() {
@@ -225,7 +259,8 @@ export class CompanyProfileGalleryService {
 
     if (
       dto.caption === undefined &&
-      dto.isActive === undefined
+      dto.isActive === undefined &&
+      dto.publishOnLoginPage === undefined
     ) {
       throw new BadRequestException(
         'At least one gallery image field must be provided.',
@@ -240,6 +275,10 @@ export class CompanyProfileGalleryService {
 
         ...(dto.isActive !== undefined && {
           isActive: dto.isActive,
+        }),
+
+        ...(dto.publishOnLoginPage !== undefined && {
+          publishOnLoginPage: dto.publishOnLoginPage,
         }),
       });
 

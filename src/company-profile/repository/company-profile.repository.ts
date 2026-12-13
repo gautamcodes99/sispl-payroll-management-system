@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 
 export type SaveCompanyProfileData = {
+  publishOnLoginPage?: boolean;
   companyName: string;
   shortName: string | null;
   registeredAddress: string;
@@ -35,6 +36,31 @@ export class CompanyProfileRepository {
     return this.prisma.companyProfile.findUnique({
       where: {
         id: this.companyProfileId,
+      },
+    });
+  }
+
+  async findPublishedProfile() {
+    return this.prisma.companyProfile.findFirst({
+      where: {
+        id: this.companyProfileId,
+        publishOnLoginPage: true,
+      },
+      select: {
+        companyName: true,
+        shortName: true,
+        email: true,
+        website: true,
+        companyHistory: true,
+        mission: true,
+        primaryGoals: true,
+        customers: true,
+        services: true,
+        galleryImages: {
+          where: { isActive: true, publishOnLoginPage: true },
+          orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+          select: { id: true, caption: true, sortOrder: true },
+        },
       },
     });
   }

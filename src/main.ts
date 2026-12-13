@@ -1,7 +1,6 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { join } from 'node:path';
 
 import { AppModule } from './app.module';
 import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter';
@@ -13,18 +12,6 @@ async function bootstrap() {
 
   // Global API Prefix
   app.setGlobalPrefix('api/v1');
-
-  // Company gallery images only.
-  app.useStaticAssets(
-    join(
-      process.cwd(),
-      'uploads',
-      'company-gallery',
-    ),
-    {
-      prefix: '/uploads/company-gallery/',
-    },
-  );
 
   // Enable CORS
   const corsOrigin =

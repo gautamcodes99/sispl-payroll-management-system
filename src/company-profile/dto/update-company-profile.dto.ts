@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsEmail,
   IsNotEmpty,
   IsString,
@@ -7,6 +8,10 @@ import {
 } from 'class-validator';
 
 export class UpdateCompanyProfileDto {
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsBoolean()
+  publishOnLoginPage?: boolean;
+
   @ValidateIf((_object, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()

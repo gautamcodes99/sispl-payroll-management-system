@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { PrismaModule } from '../prisma/prisma.module';
 import { CompanyProfileController } from './controller/company-profile.controller';
+import { CompanyProfilePublicController } from './controller/company-profile-public.controller';
 import { CompanyProfileGalleryController } from './controller/company-profile-gallery.controller';
 import { CompanyProfileGalleryRepository } from './repository/company-profile-gallery.repository';
 import { CompanyProfileRepository } from './repository/company-profile.repository';
@@ -12,6 +13,7 @@ import { CompanyProfileService } from './service/company-profile.service';
   imports: [PrismaModule],
   controllers: [
     CompanyProfileController,
+    CompanyProfilePublicController,
     CompanyProfileGalleryController,
   ],
   providers: [

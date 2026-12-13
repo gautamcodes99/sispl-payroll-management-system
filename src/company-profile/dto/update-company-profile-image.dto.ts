@@ -7,6 +7,10 @@ import {
 
 export class UpdateCompanyProfileImageDto {
   @ValidateIf((_object, value) => value !== undefined)
+  @IsBoolean()
+  publishOnLoginPage?: boolean;
+
+  @ValidateIf((_object, value) => value !== undefined)
   @IsString()
   @MaxLength(150)
   caption?: string;
