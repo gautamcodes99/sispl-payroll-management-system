@@ -796,6 +796,7 @@ export class AttendanceService {
     const dailyTotals = Array.from({ length: daysInMonth }, (_, index) => ({
       day: index + 1,
       mandays: 0,
+      paidHolidays: 0,
     }));
 
     let totalDays = 0;
@@ -865,6 +866,7 @@ export class AttendanceService {
 
             if (entry.code === 'PH') {
               employeePaidHolidays += 1;
+              dailyTotals[dayIndex].paidHolidays += 1;
             }
           }
 
@@ -1342,6 +1344,7 @@ export class AttendanceService {
     const dailyTotals = Array.from({ length: daysInMonth }, (_, index) => ({
       day: index + 1,
       mandays: 0,
+      paidHolidays: 0,
       otHours: 0,
     }));
 
@@ -1416,6 +1419,7 @@ export class AttendanceService {
 
             if (entry.code === 'PH') {
               employeePaidHolidays += 1;
+              dailyTotals[dayIndex].paidHolidays += 1;
             }
           }
 
