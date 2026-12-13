@@ -807,15 +807,7 @@ export class AttendanceService {
     // -------------------------------------------------------
 
     const employees = Array.from(employeeMap.values())
-      .sort((a, b) => {
-        const nameCompare = a.employeeName.localeCompare(b.employeeName);
-
-        if (nameCompare !== 0) {
-          return nameCompare;
-        }
-
-        return a.employeeId - b.employeeId;
-      })
+      .sort((a, b) => a.employeeId - b.employeeId)
       .map((employee, index) => {
         let employeeDays = 0;
         let employeePaidHolidays = 0;
@@ -1078,15 +1070,7 @@ export class AttendanceService {
       .filter((employee) =>
         Array.from(employee.otByDay.values()).some((otHours) => otHours > 0),
       )
-      .sort((a, b) => {
-        const nameCompare = a.employeeName.localeCompare(b.employeeName);
-
-        if (nameCompare !== 0) {
-          return nameCompare;
-        }
-
-        return a.employeeId - b.employeeId;
-      })
+      .sort((a, b) => a.employeeId - b.employeeId)
       .map((employee, index) => {
         let employeeTotalOtHours = 0;
 
@@ -1357,15 +1341,7 @@ export class AttendanceService {
     // -------------------------------------------------------
 
     const employees = Array.from(employeeMap.values())
-      .sort((a, b) => {
-        const nameCompare = a.employeeName.localeCompare(b.employeeName);
-
-        if (nameCompare !== 0) {
-          return nameCompare;
-        }
-
-        return a.employeeId - b.employeeId;
-      })
+      .sort((a, b) => a.employeeId - b.employeeId)
       .map((employee, index) => {
         let employeeDays = 0;
         let employeePaidHolidays = 0;
@@ -1644,15 +1620,7 @@ export class AttendanceService {
         (employee): employee is NonNullable<typeof employee> =>
           employee !== null,
       )
-      .sort((a, b) => {
-        const nameCompare = a.employeeName.localeCompare(b.employeeName);
-
-        if (nameCompare !== 0) {
-          return nameCompare;
-        }
-
-        return a.employeeId - b.employeeId;
-      })
+      .sort((a, b) => a.employeeId - b.employeeId)
       .map((employee, index) => ({
         serialNo: index + 1,
         ...employee,
