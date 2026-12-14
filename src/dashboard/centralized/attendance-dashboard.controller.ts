@@ -10,4 +10,9 @@ export class AttendanceDashboardController {
   getAttendance(@Query() query: AttendanceDashboardQueryDto) {
     return this.service.get(query);
   }
+
+  @Get('attendance/overview')
+  getOverview(@Query() query: AttendanceDashboardQueryDto) {
+    return this.service.get(query, true);
+  }
 }
