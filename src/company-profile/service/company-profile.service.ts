@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { companyCustomerNames, indiaCalendarDate } from './company-public-content.service';
 
 import { UpdateCompanyProfileDto } from '../dto/update-company-profile.dto';
 import {
@@ -45,15 +46,18 @@ export class CompanyProfileService {
 
   async findPublic() {
     const profile =
-      await this.companyProfileRepository.findPublishedProfile();
+      await this.companyProfileRepository.findPublishedProfile(indiaCalendarDate());
 
     if (!profile) return { success: true, data: null };
 
-    const { galleryImages, ...content } = profile;
+    const { galleryImages, announcements, customerLogos, ...content } = profile;
+    const customerKeys = new Set(companyCustomerNames(content.customers).map((name) => name.toLowerCase()));
     return {
       success: true,
       data: {
         ...content,
+        announcements,
+        customerLogos: customerLogos.filter((logo) => customerKeys.has(logo.customerKey)).map((logo) => ({ id: logo.id, customerName: logo.customerName })),
         gallery: galleryImages.map((image) => ({
           id: image.id,
           caption: image.caption,

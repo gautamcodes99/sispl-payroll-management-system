@@ -686,6 +686,8 @@ model User {
 // =========================================================
 
 model CompanyProfile {
+  announcements CompanyAnnouncement[]
+  customerLogos CompanyCustomerLogo[]
   publishOnLoginPage Boolean @default(false)
 
   id Int @id @default(1)
@@ -778,4 +780,36 @@ model HolidayCalendar {
 enum HolidayCalendarType {
   WEEK_OFF
   HOLIDAY
+}
+
+model CompanyAnnouncement {
+  id               Int            @id @default(autoincrement())
+  companyProfileId Int            @default(1)
+  companyProfile   CompanyProfile @relation(fields: [companyProfileId], references: [id], onDelete: Cascade)
+  title            String         @db.VarChar(150)
+  message          String         @db.VarChar(1000)
+  displayFrom      DateTime       @db.Date
+  displayTo        DateTime       @db.Date
+  isPublished      Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([companyProfileId, isPublished, displayFrom, displayTo], map: "CompanyAnnouncement_companyProfileId_isPublished_displayFro_idx")
+}
+
+model CompanyCustomerLogo {
+  id               Int            @id @default(autoincrement())
+  companyProfileId Int            @default(1)
+  companyProfile   CompanyProfile @relation(fields: [companyProfileId], references: [id], onDelete: Cascade)
+  customerName     String         @db.VarChar(250)
+  customerKey      String         @db.VarChar(250)
+  mimeType         String         @db.VarChar(30)
+  fileSize         Int
+  content          Bytes
+  isPublished      Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@unique([companyProfileId, customerKey])
+  @@index([companyProfileId, isPublished])
 }

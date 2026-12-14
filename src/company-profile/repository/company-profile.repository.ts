@@ -40,7 +40,7 @@ export class CompanyProfileRepository {
     });
   }
 
-  async findPublishedProfile() {
+  async findPublishedProfile(today: Date) {
     return this.prisma.companyProfile.findFirst({
       where: {
         id: this.companyProfileId,
@@ -56,6 +56,15 @@ export class CompanyProfileRepository {
         primaryGoals: true,
         customers: true,
         services: true,
+        announcements: {
+          where: { isPublished: true, displayFrom: { lte: today }, displayTo: { gte: today } },
+          orderBy: [{ displayFrom: 'desc' }, { id: 'desc' }],
+          select: { id: true, title: true, message: true },
+        },
+        customerLogos: {
+          where: { isPublished: true },
+          select: { id: true, customerName: true, customerKey: true },
+        },
         galleryImages: {
           where: { isActive: true, publishOnLoginPage: true },
           orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],

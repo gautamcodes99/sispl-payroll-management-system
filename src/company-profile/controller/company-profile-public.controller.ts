@@ -1,5 +1,6 @@
 import { Controller, Get, Header, Param, ParseIntPipe, Req, UnauthorizedException } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
+import { CompanyPublicContentService } from '../service/company-public-content.service';
 
 import { Public } from '../../auth/decorators/public.decorator';
 import { CompanyProfileService } from '../service/company-profile.service';
@@ -10,6 +11,7 @@ export class CompanyProfilePublicController {
   constructor(
     private readonly companyProfileService: CompanyProfileService,
     private readonly companyProfileGalleryService: CompanyProfileGalleryService,
+    private readonly companyPublicContentService: CompanyPublicContentService,
   ) {}
 
   @Public()
@@ -25,6 +27,14 @@ export class CompanyProfilePublicController {
   @Header('X-Content-Type-Options', 'nosniff')
   publicImage(@Param('id', ParseIntPipe) id: number) {
     return this.companyProfileGalleryService.getImageContent(id, 'public');
+  }
+
+  @Public()
+  @Get('public/customer-logos/:id')
+  @Header('Cache-Control', 'no-store')
+  @Header('X-Content-Type-Options', 'nosniff')
+  publicLogo(@Param('id', ParseIntPipe) id: number) {
+    return this.companyPublicContentService.image(id, true);
   }
 
   @Get('gallery/:id/content')
