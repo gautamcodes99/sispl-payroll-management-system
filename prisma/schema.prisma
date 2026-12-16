@@ -54,6 +54,9 @@ model Employee {
 }
 
 model Site {
+  complianceDocuments ComplianceDocument[]
+  complianceChecklist ComplianceChecklist[]
+
   id            Int      @id @default(autoincrement())
   siteName      String
   address       String?
@@ -260,6 +263,8 @@ model ManualDeduction {
 // =========================================================
 
 model PayrollRun {
+  complianceRuns ComplianceReconciliation[]
+
   id          Int              @id @default(autoincrement())
   siteId      Int?
   salaryMonth DateTime
@@ -300,6 +305,8 @@ model PayrollRun {
 // =========================================================
 
 model PayrollEmployeeSnapshot {
+  complianceMatches ComplianceReconciliationItem[]
+
   id           Int @id @default(autoincrement())
   payrollRunId Int
   employeeId   Int
@@ -665,6 +672,13 @@ enum UserStatus {
 }
 
 model User {
+  complianceUploads   ComplianceDocumentFile[]
+  complianceReviews   ComplianceVerification[]
+  complianceAlerts    ComplianceNotification[]
+  complianceSettings  ComplianceSetting[]
+  complianceChecklist ComplianceChecklist[]
+  complianceRuns      ComplianceReconciliation[]
+
   id           Int        @id @default(autoincrement())
   fullName     String
   email        String     @unique
@@ -812,4 +826,240 @@ model CompanyCustomerLogo {
 
   @@unique([companyProfileId, customerKey])
   @@index([companyProfileId, isPublished])
+}
+
+// Release 8 - Legal and Compliance. Calendar months use the first of the month.
+enum ComplianceDocumentType {
+  SALARY_PAYMENT_PROOF
+  EPF_ECR
+  EPF_CHALLAN
+  EPF_PAID_CHALLAN
+  ESIC_ECR
+  ESIC_PAID_CHALLAN
+  GST_PAID_CHALLAN
+  GSTR_1
+  GSTR_3B
+  PTAX_PAID_CHALLAN
+  PTAX_RETURN
+  MLWF_PAID_CHALLAN
+  MLWF_ACKNOWLEDGEMENT
+}
+
+enum ComplianceState {
+  PENDING
+  REVIEW_REQUIRED
+  COMPLETED
+  COMPLETED_WITH_REMARKS
+  NOT_APPLICABLE
+}
+
+enum ComplianceFileKind {
+  ORIGINAL
+  SUPPLEMENTARY
+  REVISED
+}
+
+enum CompliancePaymentState {
+  UNVERIFIED
+  CONFIRMED
+  FAILED
+}
+
+enum ComplianceRequirement {
+  REQUIRED
+  OPTIONAL
+  EXCLUDED
+}
+
+enum ComplianceMatch {
+  MATCHED
+  DIFFERENCE
+  MISSING
+  ADDITIONAL
+  DUPLICATE
+  UNIDENTIFIED
+}
+
+enum ComplianceAlert {
+  DUE_SOON
+  DUE_TODAY
+  OVERDUE
+  REVIEW_REQUIRED
+}
+
+model ComplianceDocument {
+  id              Int                        @id @default(autoincrement())
+  salaryMonth     DateTime                   @db.Date
+  statutoryMonth  DateTime                   @db.Date
+  type            ComplianceDocumentType
+  siteId          Int?
+  site            Site?                      @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  dueDate         DateTime?                  @db.Date
+  state           ComplianceState            @default(PENDING)
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+  files           ComplianceDocumentFile[]
+  payments        CompliancePayment[]
+  reviews         ComplianceVerification[]
+  reconciliations ComplianceReconciliation[]
+  notifications   ComplianceNotification[]
+
+  // The migration also enforces uniqueness for company rows with no site.
+  @@unique([salaryMonth, type, siteId])
+  @@index([siteId, salaryMonth])
+  @@index([state, dueDate])
+}
+
+model ComplianceDocumentFile {
+  id               Int                      @id @default(autoincrement())
+  documentId       Int
+  document         ComplianceDocument       @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  kind             ComplianceFileKind       @default(ORIGINAL)
+  version          Int
+  replacesId       Int?
+  replaces         ComplianceDocumentFile?  @relation("FileRevision", fields: [replacesId], references: [id], onDelete: Restrict)
+  revisions        ComplianceDocumentFile[] @relation("FileRevision")
+  originalName     String
+  storageKey       String                   @unique
+  mimeType         String
+  byteSize         BigInt
+  sha256           String                   @db.Char(64)
+  referenceNumber  String?
+  filedOn          DateTime?                @db.Date
+  extractionMethod String?
+  extractedData    Json?
+  confirmedData    Json?
+  state            ComplianceState          @default(REVIEW_REQUIRED)
+  remarks          String?                  @db.Text
+  uploadedById     Int
+  uploadedBy       User                     @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  uploadedAt       DateTime                 @default(now())
+  payments         CompliancePayment[]
+  reviews          ComplianceVerification[]
+
+  @@unique([documentId, version])
+  @@index([sha256])
+  @@index([referenceNumber])
+  @@index([uploadedById])
+}
+
+model CompliancePayment {
+  id             Int                    @id @default(autoincrement())
+  documentId     Int
+  document       ComplianceDocument     @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  fileId         Int
+  file           ComplianceDocumentFile @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  transactionKey String                 @unique
+  challanNumber  String?
+  bankReference  String?
+  paidOn         DateTime?              @db.Date
+  amount         Decimal                @db.Decimal(20, 2)
+  isPartial      Boolean?
+  state          CompliancePaymentState @default(UNVERIFIED)
+  details        Json?
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+
+  @@index([documentId, state])
+  @@index([fileId])
+  @@index([challanNumber])
+}
+
+model ComplianceChecklist {
+  id            Int                   @id @default(autoincrement())
+  siteId        Int
+  site          Site                  @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  // Stable code for a statutory document or an existing report.
+  itemCode      String
+  effectiveFrom DateTime              @db.Date
+  requirement   ComplianceRequirement
+  createdById   Int
+  createdBy     User                  @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt     DateTime              @default(now())
+
+  @@unique([siteId, itemCode, effectiveFrom])
+}
+
+model ComplianceSetting {
+  id            Int      @id @default(autoincrement())
+  key           String
+  effectiveFrom DateTime @db.Date
+  value         Json
+  createdById   Int
+  createdBy     User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now())
+
+  @@unique([key, effectiveFrom])
+}
+
+model ComplianceReconciliation {
+  id            Int                            @id @default(autoincrement())
+  documentId    Int
+  document      ComplianceDocument             @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  payrollRunId  Int
+  payrollRun    PayrollRun                     @relation(fields: [payrollRunId], references: [id], onDelete: Restrict)
+  sourceFileIds Int[]
+  summary       Json
+  createdById   Int
+  createdBy     User                           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt     DateTime                       @default(now())
+  items         ComplianceReconciliationItem[]
+
+  @@index([documentId, createdAt])
+  @@index([payrollRunId])
+}
+
+model ComplianceReconciliationItem {
+  id               Int                      @id @default(autoincrement())
+  reconciliationId Int
+  reconciliation   ComplianceReconciliation @relation(fields: [reconciliationId], references: [id], onDelete: Restrict)
+  snapshotId       Int?
+  snapshot         PayrollEmployeeSnapshot? @relation(fields: [snapshotId], references: [id], onDelete: Restrict)
+  identifier       String?
+  result           ComplianceMatch
+  expected         Json?
+  reported         Json?
+  differences      Json?
+  reviews          ComplianceVerification[]
+
+  @@index([reconciliationId, result])
+  @@index([snapshotId])
+  @@index([identifier])
+}
+
+model ComplianceVerification {
+  id           Int                           @id @default(autoincrement())
+  documentId   Int
+  document     ComplianceDocument            @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  fileId       Int?
+  file         ComplianceDocumentFile?       @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  itemId       Int?
+  item         ComplianceReconciliationItem? @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  state        ComplianceState
+  remarks      String?                       @db.Text
+  evidence     Json?
+  reviewedById Int
+  reviewedBy   User                          @relation(fields: [reviewedById], references: [id], onDelete: Restrict)
+  reviewedAt   DateTime                      @default(now())
+
+  @@index([documentId, reviewedAt])
+  @@index([fileId])
+  @@index([itemId])
+}
+
+model ComplianceNotification {
+  id         Int                @id @default(autoincrement())
+  userId     Int
+  user       User               @relation(fields: [userId], references: [id], onDelete: Restrict)
+  documentId Int
+  document   ComplianceDocument @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  kind       ComplianceAlert
+  eventKey   String
+  createdAt  DateTime           @default(now())
+  readAt     DateTime?
+  resolvedAt DateTime?
+
+  @@unique([userId, eventKey])
+  @@index([userId, resolvedAt, readAt])
+  @@index([documentId])
 }

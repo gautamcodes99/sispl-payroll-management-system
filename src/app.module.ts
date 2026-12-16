@@ -9,6 +9,7 @@ import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
 import { CompanyProfileModule } from './company-profile/company-profile.module';
+import { LegalComplianceModule } from './legal-compliance/legal-compliance.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { EmployeeModule } from './employee/employee.module';
 import { HolidayCalendarModule } from './holiday-calendar/holiday-calendar.module';
@@ -41,6 +42,7 @@ import { WageMasterModule } from './wage-master/wage-master.module';
     ManualDeductionModule,
     PayrollModule,
     DashboardModule,
+    LegalComplianceModule,
   ],
   controllers: [AppController],
   providers: [

@@ -1,0 +1,1 @@
+{"name":"sispl-compliance-extractor","version":"1.0.0","private":true,"dependencies":{"@napi-rs/canvas":"0.1.89","@tesseract.js-data/eng":"1.0.0","pdfjs-dist":"5.4.624","tesseract.js":"6.0.1"}}
