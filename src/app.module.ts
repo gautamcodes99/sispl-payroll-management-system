@@ -9,6 +9,7 @@ import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
 import { CompanyProfileModule } from './company-profile/company-profile.module';
+import { InvoiceBillingModule } from './invoice-billing/invoice-billing.module';
 import { LegalComplianceModule } from './legal-compliance/legal-compliance.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { EmployeeModule } from './employee/employee.module';
@@ -43,6 +44,7 @@ import { WageMasterModule } from './wage-master/wage-master.module';
     PayrollModule,
     DashboardModule,
     LegalComplianceModule,
+    InvoiceBillingModule,
   ],
   controllers: [AppController],
   providers: [

@@ -54,6 +54,7 @@ model Employee {
 }
 
 model Site {
+  invoices Invoice[]
   complianceDocuments ComplianceDocument[]
   complianceChecklist ComplianceChecklist[]
 
@@ -672,6 +673,13 @@ enum UserStatus {
 }
 
 model User {
+  billingSettings BillingSetting[]
+  invoicesCreated Invoice[] @relation("InvoiceCreator")
+  invoicesEdited Invoice[] @relation("InvoiceEditor")
+  invoicesCancelled Invoice[] @relation("InvoiceCanceller")
+  receiptsCreated InvoicePayment[] @relation("ReceiptCreator")
+  receiptsEdited InvoicePayment[] @relation("ReceiptEditor")
+  invoiceAlerts InvoiceNotification[]
   complianceUploads   ComplianceDocumentFile[]
   complianceReviews   ComplianceVerification[]
   complianceAlerts    ComplianceNotification[]
@@ -1062,4 +1070,96 @@ model ComplianceNotification {
   @@unique([userId, eventKey])
   @@index([userId, resolvedAt, readAt])
   @@index([documentId])
+}
+
+// Release 9: Invoice tracking. Financial year is the April start year.
+// Status is derived from cancellation and the presence of a payment.
+model InvoiceDescription {
+  id Int @id @default(autoincrement())
+  name String
+  nameKey String @unique
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  invoices Invoice[]
+}
+
+model BillingSetting {
+  id Int @id @default(1)
+  remindersEnabled Boolean @default(false)
+  reminderDays Int?
+  updatedById Int
+  updatedBy User @relation(fields: [updatedById], references: [id], onDelete: Restrict)
+  updatedAt DateTime @updatedAt
+}
+
+model Invoice {
+  id Int @id @default(autoincrement())
+  siteId Int
+  site Site @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  invoiceNumber String
+  numberKey String
+  financialYearStart Int
+  billingMonth DateTime @db.Date
+  invoiceDate DateTime @db.Date
+  descriptionId Int
+  description InvoiceDescription @relation(fields: [descriptionId], references: [id], onDelete: Restrict)
+  descriptionSnapshot String
+  remarks String?
+  taxableAmount Decimal @db.Decimal(18, 2)
+  gstAmount Decimal @db.Decimal(18, 2)
+  totalAmount Decimal @db.Decimal(18, 2)
+  tdsAmount Decimal @db.Decimal(18, 2)
+  netReceivable Decimal @db.Decimal(18, 2)
+  createdById Int
+  createdBy User @relation("InvoiceCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedById Int
+  updatedBy User @relation("InvoiceEditor", fields: [updatedById], references: [id], onDelete: Restrict)
+  cancelledAt DateTime?
+  cancelledById Int?
+  cancelledBy User? @relation("InvoiceCanceller", fields: [cancelledById], references: [id], onDelete: Restrict)
+  cancellationReason String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  payment InvoicePayment?
+  notifications InvoiceNotification[]
+
+  @@unique([financialYearStart, numberKey])
+  @@index([billingMonth, siteId])
+  @@index([siteId, invoiceDate])
+  @@index([descriptionId, billingMonth])
+  @@index([cancelledAt, invoiceDate])
+}
+
+// A single full receipt takes its amount from Invoice.netReceivable.
+model InvoicePayment {
+  id Int @id @default(autoincrement())
+  invoiceId Int @unique
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  receivedDate DateTime @db.Date
+  utr String
+  remarks String?
+  recordedById Int
+  recordedBy User @relation("ReceiptCreator", fields: [recordedById], references: [id], onDelete: Restrict)
+  updatedById Int
+  updatedBy User @relation("ReceiptEditor", fields: [updatedById], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([receivedDate])
+}
+
+model InvoiceNotification {
+  id Int @id @default(autoincrement())
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  invoiceId Int
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  readAt DateTime?
+  resolvedAt DateTime?
+
+  @@unique([userId, invoiceId])
+  @@index([userId, resolvedAt, readAt])
+  @@index([invoiceId])
 }
