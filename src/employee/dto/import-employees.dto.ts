@@ -25,6 +25,26 @@ export class ImportEmployeeRowDto {
 
   @IsOptional()
   @IsString()
+  placeOfBirth?: string | null;
+
+  @IsOptional()
+  @IsString()
+  nationality?: string | null;
+
+  @IsOptional()
+  @IsString()
+  markOfIdentification?: string | null;
+
+  @IsOptional()
+  @IsString()
+  educationLevel?: string | null;
+
+  @IsOptional()
+  @IsString()
+  dept?: string | null;
+
+  @IsOptional()
+  @IsString()
   fatherName?: string;
 
   @IsOptional()
@@ -34,6 +54,10 @@ export class ImportEmployeeRowDto {
   @IsOptional()
   @IsString()
   husbandName?: string;
+
+  @IsOptional()
+  @IsString()
+  wifeName?: string | null;
 
   @IsOptional()
   @IsString()

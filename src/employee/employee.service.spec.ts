@@ -1,12 +1,19 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { EmployeeService } from './service/employee.service';
+import { EmployeeRepository } from './repository/employee.repository';
 
 describe('EmployeeService', () => {
   let service: EmployeeService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [EmployeeService],
+      providers: [
+        EmployeeService,
+        {
+          provide: EmployeeRepository,
+          useValue: {},
+        },
+      ],
     }).compile();
 
     service = module.get<EmployeeService>(EmployeeService);

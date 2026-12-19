@@ -25,6 +25,7 @@ export class EmployeeRepository {
     id: true,
     firstName: true,
     lastName: true,
+    fullName: true,
     phone: true,
     email: true,
     joiningDate: true,
@@ -50,9 +51,16 @@ export class EmployeeRepository {
     photo: true,
     firstName: true,
     lastName: true,
+    fullName: true,
     fatherName: true,
+    placeOfBirth: true,
+    nationality: true,
+    markOfIdentification: true,
+    educationLevel: true,
+    dept: true,
     maritalStatus: true,
     husbandName: true,
+    wifeName: true,
     dateOfBirth: true,
     gender: true,
     phone: true,
@@ -108,6 +116,15 @@ export class EmployeeRepository {
         firstName: createEmployeeDto.firstName.trim(),
         lastName: createEmployeeDto.lastName?.trim() || '',
         phone: createEmployeeDto.phone?.trim() || null,
+        placeOfBirth: createEmployeeDto.placeOfBirth?.trim() || null,
+        nationality:
+          createEmployeeDto.nationality === undefined
+            ? 'Indian'
+            : createEmployeeDto.nationality?.trim() || null,
+        markOfIdentification: createEmployeeDto.markOfIdentification?.trim() || null,
+        educationLevel: createEmployeeDto.educationLevel?.trim() || null,
+        dept: createEmployeeDto.dept?.trim() || null,
+        photo: createEmployeeDto.photo ?? null,
         joiningDate: new Date(createEmployeeDto.joiningDate),
         basicSalary: createEmployeeDto.basicSalary,
 
@@ -154,7 +171,7 @@ export class EmployeeRepository {
     // =======================================================
     // EMPLOYEE SEARCH
     //
-    // Alphabetic/text search: First Name + Last Name.
+    // Alphabetic/text search: canonical Full Name and name components.
     // Numeric search: Employee ID prefix for partial input.
     //
     // Phone and email are intentionally excluded so numeric
@@ -180,6 +197,7 @@ export class EmployeeRepository {
         }
       } else {
         where.OR = [
+          { fullName: { contains: normalizedSearch, mode: 'insensitive' } },
           {
             firstName: {
               contains: normalizedSearch,
@@ -278,7 +296,7 @@ export class EmployeeRepository {
     id: number,
     updateEmployeeEmploymentDto: UpdateEmployeeEmploymentDto,
   ) {
-    const { designationId, joiningDate, basicSalary } =
+    const { designationId, joiningDate, basicSalary, dept } =
       updateEmployeeEmploymentDto;
 
     return this.prisma.employee.update({
@@ -289,6 +307,7 @@ export class EmployeeRepository {
       data: {
         joiningDate: new Date(joiningDate),
         basicSalary,
+        ...(dept !== undefined ? { dept: dept?.trim() || null } : {}),
 
         designation: {
           connect: {
@@ -427,6 +446,7 @@ export class EmployeeRepository {
         id: true,
         firstName: true,
         lastName: true,
+        fullName: true,
         status: true,
         leftReason: true,
         leftDate: true,
@@ -440,7 +460,7 @@ export class EmployeeRepository {
   // Complete Employee Master dataset.
   //
   // Photo is intentionally excluded from Excel.
-  // Existing photo field/backend code remains untouched.
+  // Existing photo storage is intentionally not included in Excel.
   // =========================================================
 
   async getEmployeesForExport() {
@@ -455,9 +475,16 @@ export class EmployeeRepository {
         // Personal Information
         firstName: true,
         lastName: true,
+        fullName: true,
         fatherName: true,
+        placeOfBirth: true,
+        nationality: true,
+        markOfIdentification: true,
+        educationLevel: true,
+        dept: true,
         maritalStatus: true,
         husbandName: true,
+        wifeName: true,
         dateOfBirth: true,
         gender: true,
         phone: true,
@@ -582,6 +609,7 @@ export class EmployeeRepository {
           id: number;
           firstName: string;
           lastName: string;
+          fullName: string;
         }> = [];
 
         for (const item of rows) {
@@ -592,10 +620,19 @@ export class EmployeeRepository {
             data: {
               firstName: row.firstName.trim(),
               lastName: row.lastName?.trim() || '',
+              placeOfBirth: row.placeOfBirth?.trim() || null,
+              nationality:
+                row.nationality === undefined
+                  ? 'Indian'
+                  : row.nationality?.trim() || null,
+              markOfIdentification: row.markOfIdentification?.trim() || null,
+              educationLevel: row.educationLevel?.trim() || null,
+              dept: row.dept?.trim() || null,
 
               fatherName: row.fatherName?.trim() || null,
               maritalStatus: row.maritalStatus ?? null,
               husbandName: row.husbandName?.trim() || null,
+              wifeName: row.wifeName?.trim() || null,
               dateOfBirth,
               gender: row.gender?.trim() || null,
 
@@ -643,6 +680,7 @@ export class EmployeeRepository {
               id: true,
               firstName: true,
               lastName: true,
+              fullName: true,
             },
           });
 

@@ -1,6 +1,8 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
+import { json } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 
 import { AppModule } from './app.module';
 import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter';
@@ -21,6 +23,15 @@ async function bootstrap() {
   app.enableCors({
     origin: corsOrigin,
     credentials: true,
+  });
+
+  // A 200 KiB photo may occupy about 274 KB as base64. Keep the larger
+  // parser limited to employee create/profile requests, not other APIs.
+  const employeePhotoJson = json({ limit: '320kb' });
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const create = req.method === 'POST' && /^\/api\/v1\/employees\/?$/.test(req.path);
+    const profile = req.method === 'PATCH' && /^\/api\/v1\/employees\/\d+\/profile\/?$/.test(req.path);
+    return create || profile ? employeePhotoJson(req, res, next) : next();
   });
 
   // Global Validation

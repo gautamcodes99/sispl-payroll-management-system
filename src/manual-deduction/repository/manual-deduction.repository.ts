@@ -32,6 +32,8 @@ export class ManualDeductionRepository {
       where: {
         id: employeeId,
       },
+      // Employee photos belong to profile/form reads, not payroll data.
+      omit: { photo: true },
       include: {
         designation: true,
       },
@@ -49,6 +51,8 @@ export class ManualDeductionRepository {
           in: employeeIds,
         },
       },
+      // Employee photos belong to profile/form reads, not payroll data.
+      omit: { photo: true },
       include: {
         designation: true,
       },
@@ -168,6 +172,7 @@ export class ManualDeductionRepository {
         id: true,
         firstName: true,
         lastName: true,
+        fullName: true,
         status: true,
         designationId: true,
         designation: {
@@ -346,6 +351,8 @@ export class ManualDeductionRepository {
       include: {
         site: true,
         employee: {
+          // Employee photos belong to profile/form reads, not payroll data.
+          omit: { photo: true },
           include: {
             designation: true,
           },
@@ -372,6 +379,8 @@ export class ManualDeductionRepository {
       include: {
         site: true,
         employee: {
+          // Employee photos belong to profile/form reads, not payroll data.
+          omit: { photo: true },
           include: {
             designation: true,
           },
@@ -411,6 +420,8 @@ export class ManualDeductionRepository {
       include: {
         site: true,
         employee: {
+          // Employee photos belong to profile/form reads, not payroll data.
+          omit: { photo: true },
           include: {
             designation: true,
           },
@@ -435,6 +446,8 @@ export class ManualDeductionRepository {
       include: {
         site: true,
         employee: {
+          // Employee photos belong to profile/form reads, not payroll data.
+          omit: { photo: true },
           include: {
             designation: true,
           },
@@ -455,6 +468,8 @@ export class ManualDeductionRepository {
       include: {
         site: true,
         employee: {
+          // Employee photos belong to profile/form reads, not payroll data.
+          omit: { photo: true },
           include: {
             designation: true,
           },

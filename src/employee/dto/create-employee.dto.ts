@@ -20,6 +20,30 @@ export class CreateEmployeeDto {
   @IsString()
   phone?: string;
 
+  @IsOptional()
+  @IsString()
+  placeOfBirth?: string | null;
+
+  @IsOptional()
+  @IsString()
+  nationality?: string | null;
+
+  @IsOptional()
+  @IsString()
+  markOfIdentification?: string | null;
+
+  @IsOptional()
+  @IsString()
+  educationLevel?: string | null;
+
+  @IsOptional()
+  @IsString()
+  dept?: string | null;
+
+  @IsOptional()
+  @IsString()
+  photo?: string | null;
+
   // Employment
 
   @IsDateString()

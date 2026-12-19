@@ -1,3 +1,4 @@
+import { resolveEmployeeFullName } from '../../common/utils/employee-name';
 import {
   BadRequestException,
   ConflictException,
@@ -377,6 +378,7 @@ export class AttendanceService {
             employeeId: attendance.employeeId,
             firstName: attendance.employee.firstName,
             lastName: attendance.employee.lastName,
+            fullName: resolveEmployeeFullName(attendance.employee),
             shift: attendance.shift,
           })),
         },
@@ -762,7 +764,7 @@ export class AttendanceService {
       if (!accumulator) {
         accumulator = {
           employeeId: employee.id,
-          employeeName: `${employee.firstName} ${employee.lastName}`.trim(),
+          employeeName: resolveEmployeeFullName(employee),
           dateOfBirth: employee.dateOfBirth,
           gender: employee.gender,
           joiningDate: employee.joiningDate,
@@ -1044,7 +1046,7 @@ export class AttendanceService {
       if (!accumulator) {
         accumulator = {
           employeeId: employee.id,
-          employeeName: `${employee.firstName} ${employee.lastName}`.trim(),
+          employeeName: resolveEmployeeFullName(employee),
           dateOfBirth: employee.dateOfBirth,
           gender: employee.gender,
           joiningDate: employee.joiningDate,
@@ -1269,7 +1271,7 @@ export class AttendanceService {
       if (!accumulator) {
         accumulator = {
           employeeId: employee.id,
-          employeeName: `${employee.firstName} ${employee.lastName}`.trim(),
+          employeeName: resolveEmployeeFullName(employee),
           dateOfBirth: employee.dateOfBirth,
           gender: employee.gender,
           joiningDate: employee.joiningDate,
@@ -1329,7 +1331,7 @@ export class AttendanceService {
       if (!accumulator) {
         accumulator = {
           employeeId: employee.id,
-          employeeName: `${employee.firstName} ${employee.lastName}`.trim(),
+          employeeName: resolveEmployeeFullName(employee),
           dateOfBirth: employee.dateOfBirth,
           gender: employee.gender,
           joiningDate: employee.joiningDate,

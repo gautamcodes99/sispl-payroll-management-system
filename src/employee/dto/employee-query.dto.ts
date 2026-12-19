@@ -32,6 +32,7 @@ export class EmployeeQueryDto {
     'employeeCode',
     'firstName',
     'lastName',
+    'fullName',
     'joiningDate',
     'status',
     'createdAt',

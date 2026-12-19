@@ -17,7 +17,23 @@ export class UpdateEmployeeProfileDto {
 
   @IsOptional()
   @IsString()
-  photo?: string;
+  photo?: string | null;
+
+  @IsOptional()
+  @IsString()
+  placeOfBirth?: string | null;
+
+  @IsOptional()
+  @IsString()
+  nationality?: string | null;
+
+  @IsOptional()
+  @IsString()
+  markOfIdentification?: string | null;
+
+  @IsOptional()
+  @IsString()
+  educationLevel?: string | null;
 
   @IsOptional()
   @IsString()
@@ -30,6 +46,10 @@ export class UpdateEmployeeProfileDto {
   @IsOptional()
   @IsString()
   husbandName?: string | null;
+
+  @IsOptional()
+  @IsString()
+  wifeName?: string | null;
 
   @IsOptional()
   @IsDateString()

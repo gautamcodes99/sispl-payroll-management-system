@@ -5,6 +5,8 @@ import {
 } from '@nestjs/common';
 
 import { CreateEmployeeDto } from '../dto/create-employee.dto';
+import { normalizeEmployeePhoto } from './employee-photo';
+import { isMarriedMale } from './employee-relationship-name';
 import { EmployeeQueryDto } from '../dto/employee-query.dto';
 import { EmployeeRepository } from '../repository/employee.repository';
 
@@ -50,7 +52,10 @@ export class EmployeeService {
     }
 
     const employee =
-      await this.employeeRepository.createEmployee(createEmployeeDto);
+      await this.employeeRepository.createEmployee({
+        ...createEmployeeDto,
+        photo: normalizeEmployeePhoto(createEmployeeDto.photo),
+      });
 
     return {
       success: true,
@@ -113,7 +118,7 @@ export class EmployeeService {
 
     if (
       updateEmployeeProfileDto.firstName !== undefined &&
-      !updateEmployeeProfileDto.firstName.trim()
+      !updateEmployeeProfileDto.firstName?.trim()
     ) {
       throw new BadRequestException('First Name is required.');
     }
@@ -130,6 +135,21 @@ export class EmployeeService {
     const normalizedProfile: UpdateEmployeeProfileDto = {
       ...updateEmployeeProfileDto,
     };
+
+    if (normalizedProfile.firstName !== undefined) {
+      normalizedProfile.firstName = normalizedProfile.firstName.trim();
+    }
+    if (normalizedProfile.lastName !== undefined) {
+      normalizedProfile.lastName = normalizedProfile.lastName?.trim() || '';
+    }
+    for (const field of ['placeOfBirth', 'nationality', 'markOfIdentification', 'educationLevel'] as const) {
+      if (normalizedProfile[field] !== undefined) {
+        normalizedProfile[field] = normalizedProfile[field]?.trim() || null;
+      }
+    }
+    if (normalizedProfile.photo !== undefined) {
+      normalizedProfile.photo = normalizeEmployeePhoto(normalizedProfile.photo);
+    }
 
     if (isMarriedFemale) {
       const husbandName =
@@ -150,6 +170,15 @@ export class EmployeeService {
         normalizedProfile.fatherName =
           updateEmployeeProfileDto.fatherName?.trim() || null;
       }
+    }
+
+    if (isMarriedMale(gender, updateEmployeeProfileDto.maritalStatus !== undefined
+      ? updateEmployeeProfileDto.maritalStatus : employee.maritalStatus)) {
+      if (updateEmployeeProfileDto.wifeName !== undefined) {
+        normalizedProfile.wifeName = updateEmployeeProfileDto.wifeName?.trim() || null;
+      }
+    } else {
+      normalizedProfile.wifeName = null;
     }
 
     const updatedEmployee = await this.employeeRepository.updateEmployeeProfile(
@@ -748,6 +777,8 @@ export class EmployeeService {
             fatherName: isMarriedFemale ? undefined : fatherName || undefined,
 
             husbandName: isMarriedFemale ? husbandName || undefined : undefined,
+            wifeName: isMarriedMale(gender, maritalStatus) ? row.wifeName?.trim() || null : null,
+            educationLevel: row.educationLevel?.trim() || null,
           },
           designationId: designation.id,
           joiningDate,

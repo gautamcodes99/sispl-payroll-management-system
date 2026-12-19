@@ -33,6 +33,8 @@ export class VariableAllowanceRepository {
         id: employeeId,
       },
 
+      // Employee photos belong to profile/form reads, not payroll data.
+      omit: { photo: true },
       include: {
         designation: true,
       },
@@ -170,6 +172,7 @@ export class VariableAllowanceRepository {
         id: true,
         firstName: true,
         lastName: true,
+        fullName: true,
         status: true,
         designationId: true,
 
@@ -258,6 +261,8 @@ export class VariableAllowanceRepository {
         site: true,
 
         employee: {
+          // Employee photos belong to profile/form reads, not payroll data.
+          omit: { photo: true },
           include: {
             designation: true,
           },
@@ -288,6 +293,8 @@ export class VariableAllowanceRepository {
         site: true,
 
         employee: {
+          // Employee photos belong to profile/form reads, not payroll data.
+          omit: { photo: true },
           include: {
             designation: true,
           },
@@ -315,6 +322,8 @@ export class VariableAllowanceRepository {
         site: true,
 
         employee: {
+          // Employee photos belong to profile/form reads, not payroll data.
+          omit: { photo: true },
           include: {
             designation: true,
           },
@@ -338,6 +347,8 @@ export class VariableAllowanceRepository {
         site: true,
 
         employee: {
+          // Employee photos belong to profile/form reads, not payroll data.
+          omit: { photo: true },
           include: {
             designation: true,
           },

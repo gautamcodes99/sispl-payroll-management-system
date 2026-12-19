@@ -1,3 +1,4 @@
+import { resolveEmployeeFullName } from '../common/utils/employee-name';
 import {
   BadRequestException,
   ConflictException,
@@ -671,6 +672,7 @@ export class PayrollCalculationService {
         id: employee.id,
         firstName: employee.firstName,
         lastName: employee.lastName,
+        fullName: resolveEmployeeFullName(employee),
         gender: employee.gender,
 
         bankName: employee.bankName,
@@ -820,7 +822,7 @@ export class PayrollCalculationService {
           employeeId: employee.id,
 
           employeeName:
-            `${employee.firstName} ${employee.lastName}`.trim(),
+            resolveEmployeeFullName(employee),
 
           message:
             error instanceof Error

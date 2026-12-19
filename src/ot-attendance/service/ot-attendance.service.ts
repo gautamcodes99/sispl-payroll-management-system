@@ -1,3 +1,4 @@
+import { resolveEmployeeFullName } from '../../common/utils/employee-name';
 import {
   BadRequestException,
   ConflictException,
@@ -269,6 +270,7 @@ export class OtAttendanceService {
           employeeId: record.employeeId,
           firstName: record.employee.firstName,
           lastName: record.employee.lastName,
+          fullName: resolveEmployeeFullName(record.employee),
           shift: record.shift,
         })),
       });

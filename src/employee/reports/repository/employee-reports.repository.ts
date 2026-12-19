@@ -39,6 +39,7 @@ export class EmployeeReportsRepository {
 
         firstName: true,
         lastName: true,
+        fullName: true,
 
         dateOfBirth: true,
         gender: true,
@@ -151,6 +152,7 @@ export class EmployeeReportsRepository {
 
         firstName: true,
         lastName: true,
+        fullName: true,
         gender: true,
 
         designation: {

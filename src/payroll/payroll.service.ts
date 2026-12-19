@@ -1,3 +1,4 @@
+import { resolveEmployeeFullName } from '../common/utils/employee-name';
 import {
   BadRequestException,
   ConflictException,
@@ -84,7 +85,7 @@ export class PayrollService {
       wageMasterId: payroll.wageMaster.id,
 
       employeeName:
-        `${payroll.employee.firstName} ${payroll.employee.lastName}`.trim(),
+        resolveEmployeeFullName(payroll.employee),
 
       gender: payroll.employee.gender,
 

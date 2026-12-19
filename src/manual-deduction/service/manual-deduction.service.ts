@@ -1,3 +1,4 @@
+import { resolveEmployeeFullName } from '../../common/utils/employee-name';
 import {
   BadRequestException,
   ConflictException,
@@ -539,7 +540,7 @@ export class ManualDeductionService {
         return {
           id: currentRow?.id ?? null,
           employeeId: employee.id,
-          employeeName: `${employee.firstName} ${employee.lastName}`.trim(),
+          employeeName: resolveEmployeeFullName(employee),
           designation: employee.designation?.designationName ?? null,
 
           ...(site && {

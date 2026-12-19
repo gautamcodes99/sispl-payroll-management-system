@@ -1,3 +1,4 @@
+import { resolveEmployeeFullName } from '../../../common/utils/employee-name';
 import {
   BadRequestException,
   ConflictException,
@@ -2311,7 +2312,7 @@ export class BenefitsReportsService {
         employees: employees.map((employee, index) => ({
           serialNumber: index + 1,
           employeeId: employee.id,
-          employeeName: `${employee.firstName} ${employee.lastName}`.trim(),
+          employeeName: resolveEmployeeFullName(employee),
           joiningDate: employee.joiningDate,
           leftDate: employee.leftDate,
           status: employee.status,

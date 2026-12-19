@@ -446,6 +446,7 @@ export class BenefitsReportsRepository {
         id: true,
         firstName: true,
         lastName: true,
+        fullName: true,
         joiningDate: true,
         leftDate: true,
         status: true,

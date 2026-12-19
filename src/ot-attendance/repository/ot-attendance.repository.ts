@@ -52,6 +52,7 @@ export class OtAttendanceRepository {
         id: true,
         firstName: true,
         lastName: true,
+        fullName: true,
         email: true,
         phone: true,
 
@@ -194,6 +195,7 @@ export class OtAttendanceRepository {
           select: {
             firstName: true,
             lastName: true,
+            fullName: true,
           },
         },
       },
@@ -326,6 +328,7 @@ export class OtAttendanceRepository {
     if (search) {
       where.employee = {
         OR: [
+          { fullName: { contains: search, mode: 'insensitive' } },
           {
             firstName: {
               contains: search,

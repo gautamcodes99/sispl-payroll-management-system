@@ -1,3 +1,4 @@
+import { resolveEmployeeFullName } from '../../common/utils/employee-name';
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 import { JoiningRegisterQueryDto } from './dto/joining-register-query.dto';
@@ -46,10 +47,6 @@ export class EmployeeReportsService {
     result.setUTCDate(result.getUTCDate() + days);
 
     return result;
-  }
-
-  private employeeName(firstName: string, lastName: string): string {
-    return `${firstName} ${lastName}`.trim();
   }
 
   // =========================================================
@@ -105,10 +102,7 @@ export class EmployeeReportsService {
           return {
             sno: index + 1,
             employeeId: employee.id,
-            employeeName: this.employeeName(
-              employee.firstName,
-              employee.lastName,
-            ),
+            employeeName: resolveEmployeeFullName(employee),
 
             // Locked blank columns.
             aadhaarName: '',
@@ -216,10 +210,7 @@ export class EmployeeReportsService {
           uanNumber: employee.uanNumber,
           esicNumber: employee.esicNumber,
 
-          employeeName: this.employeeName(
-            employee.firstName,
-            employee.lastName,
-          ),
+          employeeName: resolveEmployeeFullName(employee),
 
           gender: employee.gender,
           designation: employee.designation.designationName,

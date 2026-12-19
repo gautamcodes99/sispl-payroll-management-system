@@ -102,6 +102,7 @@ export class PayrollRepository {
         id: true,
         firstName: true,
         lastName: true,
+        fullName: true,
         status: true,
       },
 

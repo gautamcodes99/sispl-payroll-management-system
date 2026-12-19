@@ -1,3 +1,4 @@
+import { resolveEmployeeFullName } from '../../common/utils/employee-name';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateAttendanceDto } from '../dto/create-attendance.dto';
@@ -72,6 +73,7 @@ export class AttendanceRepository {
         id: true,
         firstName: true,
         lastName: true,
+        fullName: true,
         email: true,
         phone: true,
 
@@ -130,6 +132,7 @@ export class AttendanceRepository {
         id: true,
         firstName: true,
         lastName: true,
+        fullName: true,
         email: true,
         phone: true,
 
@@ -421,6 +424,7 @@ export class AttendanceRepository {
 
       if (search) {
         employeeWhere.OR = [
+          { fullName: { contains: search, mode: 'insensitive' } },
           {
             firstName: {
               contains: search,
@@ -507,6 +511,7 @@ export class AttendanceRepository {
         id: true,
         firstName: true,
         lastName: true,
+        fullName: true,
         email: true,
         phone: true,
 
@@ -737,6 +742,7 @@ export class AttendanceRepository {
           select: {
             firstName: true,
             lastName: true,
+            fullName: true,
           },
         },
       },
@@ -825,6 +831,7 @@ export class AttendanceRepository {
               id: true,
               firstName: true,
               lastName: true,
+              fullName: true,
             },
           },
         },
@@ -913,7 +920,7 @@ export class AttendanceRepository {
     return {
       employeeId: employee.id,
 
-      employeeName: `${employee.firstName} ${employee.lastName}`,
+      employeeName: resolveEmployeeFullName(employee),
 
       year,
 
@@ -1097,6 +1104,7 @@ export class AttendanceRepository {
             id: true,
             firstName: true,
             lastName: true,
+            fullName: true,
             gender: true,
             dateOfBirth: true,
             joiningDate: true,
@@ -1221,6 +1229,7 @@ export class AttendanceRepository {
             id: true,
             firstName: true,
             lastName: true,
+            fullName: true,
             gender: true,
             dateOfBirth: true,
             joiningDate: true,
