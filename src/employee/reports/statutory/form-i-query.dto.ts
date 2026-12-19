@@ -1,7 +1,14 @@
 import { Type } from 'class-transformer';
-import { IsInt, Matches, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, Matches, Min } from 'class-validator';
+
+export const FORM_I_EMPLOYEE_TYPES = ['NEW_JOINED', 'WORKING'] as const;
+export type FormIEmployeeType = typeof FORM_I_EMPLOYEE_TYPES[number];
 
 export class FormIQueryDto {
+  @IsOptional()
+  @IsIn(FORM_I_EMPLOYEE_TYPES)
+  employeeType?: FormIEmployeeType;
+
   @Type(() => Number)
   @IsInt()
   @Min(1)

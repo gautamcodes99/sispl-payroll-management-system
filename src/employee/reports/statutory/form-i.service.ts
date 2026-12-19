@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import { resolveEmployeeFullName } from '../../../common/utils/employee-name';
 import { getEmployeeRelationshipName } from '../../service/employee-relationship-name';
 import { normalizeEmployeePhoto } from '../../service/employee-photo';
-import { FormIQueryDto } from './form-i-query.dto';
+import { FORM_I_EMPLOYEE_TYPES, FormIQueryDto } from './form-i-query.dto';
 import { FormIRepository } from './form-i.repository';
 import { FormIConflict, formICategory, selectFormIEmployees, splitFormIName } from './form-i.rules';
 
@@ -23,23 +23,47 @@ export class FormIService {
     if (!company) throw new NotFoundException('Company Profile not found.');
     const to = new Date(query.toMonth + 'T00:00:00Z');
     const end = new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth()+1, 1));
-    const runs = await this.repository.getRuns(end);
-    let selection: ReturnType<typeof selectFormIEmployees>;
-    try { selection = selectFormIEmployees(runs, query.siteId, query.fromMonth, query.toMonth); }
-    catch (err) {
-      if (err instanceof FormIConflict) throw new ConflictException(err.message);
-      throw err;
+    const employeeType = query.employeeType ?? 'WORKING';
+    if (!FORM_I_EMPLOYEE_TYPES.includes(employeeType)) throw new BadRequestException('Select a valid Employee Type.');
+    let employees: Awaited<ReturnType<FormIRepository['getEmployees']>>;
+    const promotions = new Map<number, string>();
+    if (employeeType === 'NEW_JOINED') {
+      employees = await this.repository.getNewJoiners(site.id, new Date(query.fromMonth + 'T00:00:00Z'), end);
+    } else {
+      const runs = await this.repository.getRuns(end);
+      let selection: ReturnType<typeof selectFormIEmployees>;
+      try { selection = selectFormIEmployees(runs, site.id, query.fromMonth, query.toMonth); }
+      catch (err) {
+        if (err instanceof FormIConflict) throw new ConflictException(err.message);
+        throw err;
+      }
+      const fetched = selection.length ? await this.repository.getEmployees(selection.map(item => item.latest.employeeId)) : [];
+      const byId = new Map(fetched.map(employee => [employee.id, employee]));
+      employees = selection.map(({ latest, promotion }) => {
+        const employee = byId.get(latest.employeeId);
+        if (!employee) throw new ConflictException(`Employee ${latest.employeeId} is missing from Employee Master.`);
+        promotions.set(employee.id, promotion);
+        return employee;
+      });
     }
-    const employees = selection.length ? await this.repository.getEmployees(selection.map(item=>item.latest.employeeId)) : [];
-    const byId = new Map(employees.map(employee=>[employee.id, employee]));
+    const designationIds = [...new Set(employees.map(employee => employee.designationId))];
+    const activeWages = designationIds.length ? await this.repository.getActiveWages(designationIds) : [];
+    const wagesByDesignation = new Map<number, typeof activeWages[number]>();
+    for (const wage of activeWages) {
+      if (wagesByDesignation.has(wage.designationId)) {
+        throw new ConflictException(`Multiple active Wage Masters for Designation ID ${wage.designationId}.`);
+      }
+      wagesByDesignation.set(wage.designationId, wage);
+    }
     let invalidPhotoCount = 0;
-    const rows = selection.map(({latest,promotion},i)=>{
-      const employee = byId.get(latest.employeeId);
-      if (!employee) throw new ConflictException(`Employee ${latest.employeeId} is missing from Employee Master.`);
+    const rows = employees.map((employee, i) => {
       const { name, surname } = splitFormIName(resolveEmployeeFullName(employee));
-      // Full monthly pay scale, not attendance-earned wages.
-      const wages = new Prisma.Decimal(latest.monthlyBasic.toString()).plus(latest.monthlyDa.toString());
-      const pay = wages.plus(wages.mul(latest.hraPercentage.toString()).div(100)).toDecimalPlaces(2).toNumber();
+      const activeWage = wagesByDesignation.get(employee.designationId);
+      if (!activeWage) throw new ConflictException(`No active Wage Master for Employee ${employee.id} (${employee.designation.designationName}).`);
+      // Both modes use the CURRENT ACTIVE Wage Master for the Employee Master designation.
+      const wages = new Prisma.Decimal(activeWage.basic.toString()).plus(activeWage.da.toString());
+      const pay = wages.plus(wages.mul(activeWage.hraPercentage.toString()).div(100)).toDecimalPlaces(2).toNumber();
+      const promotion = promotions.get(employee.id) ?? '';
       let photo: string | null = null;
       try { photo = normalizeEmployeePhoto(employee.photo) ?? null; } catch { invalidPhotoCount++; }
       const designation = employee.designation.designationName;
@@ -58,7 +82,7 @@ export class FormIService {
       };
     });
     return { success: true, message: 'Form I fetched successfully.', data: {
-      siteId: site.id, siteName: site.siteName, fromMonth: query.fromMonth, toMonth: query.toMonth,
+      employeeType, siteId: site.id, siteName: site.siteName, fromMonth: query.fromMonth, toMonth: query.toMonth,
       establishment: 'Bajaj Auto Ltd, Chakan', employer: 'Saibaba Industrial Services Pvt. Ltd.',
       owner: 'Abdulkarim Abdulraheman Nadaf', panTan: [company.pan,company.tan].filter(Boolean).join(' / '),
       registration: company.gstin ?? '', invalidPhotoCount, rows,
