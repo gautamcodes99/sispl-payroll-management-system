@@ -18,9 +18,13 @@ import { FormIvController } from './statutory/form-iv.controller';
 import { FormIvService } from './statutory/form-iv.service';
 import { FormIvRepository } from './statutory/form-iv.repository';
 
+import { FormXiController } from './statutory/form-xi.controller';
+import { FormXiService } from './statutory/form-xi.service';
+import { FormXiRepository } from './statutory/form-xi.repository';
+
 @Module({
   imports: [PrismaModule],
-  controllers: [EmployeeReportsController, DesignationHistoryController, FormIController, FormIvController],
-  providers: [EmployeeReportsService, EmployeeReportsRepository, DesignationHistoryService, DesignationHistoryRepository, FormIService, FormIRepository, FormIvService, FormIvRepository],
+  controllers: [EmployeeReportsController, DesignationHistoryController, FormIController, FormIvController, FormXiController],
+  providers: [EmployeeReportsService, EmployeeReportsRepository, DesignationHistoryService, DesignationHistoryRepository, FormIService, FormIRepository, FormIvService, FormIvRepository, FormXiService, FormXiRepository],
 })
 export class EmployeeReportsModule {}
