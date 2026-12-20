@@ -61,6 +61,7 @@ model Employee {
 }
 
 model Site {
+  statutoryTimesheets StatutoryTimesheetUpload[]
   invoices Invoice[]
   complianceDocuments ComplianceDocument[]
   complianceChecklist ComplianceChecklist[]
@@ -680,6 +681,7 @@ enum UserStatus {
 }
 
 model User {
+  statutoryTimesheets StatutoryTimesheetUpload[]
   billingSettings BillingSetting[]
   invoicesCreated Invoice[] @relation("InvoiceCreator")
   invoicesEdited Invoice[] @relation("InvoiceEditor")
@@ -1169,4 +1171,50 @@ model InvoiceNotification {
   @@unique([userId, invoiceId])
   @@index([userId, resolvedAt, readAt])
   @@index([invoiceId])
+}
+
+// Form IX only. Each successful upload is an immutable version; highest version is active.
+model StatutoryTimesheetUpload {
+  id              Int      @id @default(autoincrement())
+  siteId          Int
+  month           DateTime @db.Date
+  version         Int
+  uploadedById    Int
+  uploadedAt      DateTime @default(now())
+  originalName    String   @db.VarChar(255)
+  originalBytes   Bytes
+  sha256          String   @db.VarChar(64)
+  employeeCount   Int
+  recordCount     Int
+  payrollRunId    Int
+  payrollVersion  Int
+  payrollStatus   String
+  siteName        String
+  establishment   String
+  employer        String
+  owner           String
+  registration    String
+  site            Site     @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  uploadedBy      User     @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  records         StatutoryTimesheetRecord[]
+
+  @@unique([siteId, month, version])
+}
+
+model StatutoryTimesheetRecord {
+  id            Int      @id @default(autoincrement())
+  uploadId      Int
+  employeeId    Int
+  date          DateTime @db.Date
+  employeeName  String
+  designation   String
+  shift         String
+  status        String
+  inTime        String
+  outTime       String
+  manMinutes    Int?
+  otMinutes     Int
+  upload        StatutoryTimesheetUpload @relation(fields: [uploadId], references: [id], onDelete: Restrict)
+
+  @@unique([uploadId, employeeId, date])
 }

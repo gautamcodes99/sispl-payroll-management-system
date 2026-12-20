@@ -22,9 +22,17 @@ import { FormXiController } from './statutory/form-xi.controller';
 import { FormXiService } from './statutory/form-xi.service';
 import { FormXiRepository } from './statutory/form-xi.repository';
 
+import { FormIxController } from './statutory/form-ix.controller';
+import { FormIxService } from './statutory/form-ix.service';
+import { FormIxRepository } from './statutory/form-ix.repository';
+
+import { FormIxStorageController } from './statutory/form-ix-storage.controller';
+import { FormIxStorageService } from './statutory/form-ix-storage.service';
+import { FormIxStorageRepository } from './statutory/form-ix-storage.repository';
+
 @Module({
   imports: [PrismaModule],
-  controllers: [EmployeeReportsController, DesignationHistoryController, FormIController, FormIvController, FormXiController],
-  providers: [EmployeeReportsService, EmployeeReportsRepository, DesignationHistoryService, DesignationHistoryRepository, FormIService, FormIRepository, FormIvService, FormIvRepository, FormXiService, FormXiRepository],
+  controllers: [EmployeeReportsController, DesignationHistoryController, FormIController, FormIvController, FormXiController, FormIxController, FormIxStorageController],
+  providers: [EmployeeReportsService, EmployeeReportsRepository, DesignationHistoryService, DesignationHistoryRepository, FormIService, FormIRepository, FormIvService, FormIvRepository, FormXiService, FormXiRepository, FormIxService, FormIxRepository, FormIxStorageService, FormIxStorageRepository],
 })
 export class EmployeeReportsModule {}
